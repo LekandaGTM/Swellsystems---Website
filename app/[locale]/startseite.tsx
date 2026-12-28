@@ -1045,29 +1045,6 @@ export default function OutboundPage() {
 
             <AnimatedSection delay={0.1}>
               <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden">
-                <div className="bg-gradient-to-r from-ocean-500 to-ocean-700 px-6 py-4 flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-white/80" />
-                  <p className="text-white text-sm font-semibold">Vier Kampagnen im Februar 2026</p>
-                </div>
-                <div className="p-6">
-                  <Image
-                    src="/smartlead-kampagne-resultate-outbound-schweiz.png"
-                    alt="Auswertung von vier E-Mail-Kampagnen: bis 12.6 Prozent Antwortrate und bis 26 Prozent positive Antworten"
-                    width={1276}
-                    height={364}
-                    className="rounded-xl w-full h-auto"
-                  />
-                </div>
-                <div className="px-6 pb-6">
-                  <p className="text-slate-500 text-sm">
-                    Bis 12.6 Prozent Antwortrate. In der besten Kampagne war jede vierte Antwort positiv.
-                  </p>
-                </div>
-              </div>
-            </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden">
                 <div className="bg-gradient-to-r from-slate-700 to-slate-900 px-6 py-4 flex items-center gap-3">
                   <Database className="w-4 h-4 text-white/80" />
                   <p className="text-white text-sm font-semibold">Das System dahinter</p>
