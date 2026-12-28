@@ -1,8 +1,8 @@
 {
   "nav": {
-    "services": "Realität",
+    "services": "Problem",
     "howItWorks": "So funktioniert's",
-    "caseStudies": "Rechner",
+    "caseStudies": "Resultate",
     "about": "Über mich",
     "contact": "Kontakt",
     "cta": "Erstgespräch buchen",
@@ -126,7 +126,7 @@
     "calendarText": "30-Minuten-Call buchen"
   },
   "footer": {
-    "tagline": "Prozessautomatisierung für Schweizer KMU und Agenturen. Weniger manuelle Abläufe, tiefere Betriebskosten.",
+    "tagline": "Neukundengewinnung per E-Mail für Schweizer B2B-Firmen. Signale erkennen, persönlich anschreiben, Gespräche führen.",
     "links": "Links",
     "legal": "Rechtliches",
     "imprint": "Impressum",

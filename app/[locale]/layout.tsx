@@ -37,7 +37,7 @@ const poppins = Poppins({
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${SITE_NAME} | Prozessautomatisierung für Schweizer KMU`,
+  title: `${SITE_NAME} | Neukundengewinnung per E-Mail für B2B-Firmen`,
   openGraph: {
     siteName: SITE_NAME,
     locale: "de_CH",

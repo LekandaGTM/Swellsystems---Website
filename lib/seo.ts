@@ -15,7 +15,7 @@ export const STANDARD_BILD = {
   url: "/swellsystems-outbound-b2b-schweiz.png",
   width: 1200,
   height: 630,
-  alt: "Swellsystems: Prozessautomatisierung für Schweizer KMU",
+  alt: "Swellsystems: Neukundengewinnung per E-Mail für Schweizer B2B-Firmen",
 };
 
 export const ORG_ID = `${SITE_URL}/#organization`;
@@ -98,7 +98,7 @@ export const ORGANISATION_SCHEMA = {
       },
       image: `${SITE_URL}${STANDARD_BILD.url}`,
       description:
-        "Prozessautomatisierung für Schweizer KMU und Agenturen: Belegverarbeitung, Offert- und Auftragsprozesse, Reporting und Admin, meist mit n8n und auf Wunsch in der Schweiz gehostet.",
+        "Neukundengewinnung per E-Mail für Schweizer B2B-Firmen: Kaufsignale erkennen, jede Firma recherchieren und persönlich anschreiben, über eigene Versanddomains.",
       email: "calvin@swellsystems.ch",
       telephone: "+41796495298",
       taxID: "CHE-344.886.977",

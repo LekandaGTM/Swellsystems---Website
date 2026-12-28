@@ -11,7 +11,7 @@ import { REFERENZEN } from "./[locale]/referenzen/referenzen-daten";
  * Wer eine dieser Seiten inhaltlich aendert, setzt hier das Datum nach.
  */
 const statischeSeiten: { pfad: string; geaendert: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [
-  { pfad: "/de", geaendert: "2026-10-08", changeFrequency: "monthly", priority: 1 },
+  { pfad: "/de", geaendert: "2026-12-28", changeFrequency: "monthly", priority: 1 },
   { pfad: "/de/handwerk", geaendert: "2026-10-08", changeFrequency: "monthly", priority: 0.8 },
   { pfad: "/de/referenzen", geaendert: "2026-10-08", changeFrequency: "monthly", priority: 0.8 },
   { pfad: "/de/blog", geaendert: "2026-10-08", changeFrequency: "weekly", priority: 0.9 },

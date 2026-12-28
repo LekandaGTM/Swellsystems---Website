@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // false → normale Website (Wartungsmodus aus)
 //
 // Zum Ausschalten: MAINTENANCE_MODE auf false setzen und neu deployen
-//   (git push vercel deploy-fix:main).
+//   (git push vercel v2:main).
 const MAINTENANCE_MODE = false;
 
 const intlMiddleware = createMiddleware({

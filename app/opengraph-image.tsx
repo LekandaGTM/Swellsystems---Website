@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Swellsystems | Prozessautomatisierung für KMU und Agenturen";
+export const alt = "Swellsystems | Neukundengewinnung per E-Mail für B2B-Firmen";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -61,7 +61,7 @@ export default function Image() {
         >
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0ea5e9" }} />
           <span style={{ color: "#0ea5e9", fontSize: 18, fontWeight: 600, letterSpacing: 2 }}>
-            PROZESSAUTOMATISIERUNG FÜR KMU
+            NEUKUNDEN PER E-MAIL FÜR B2B
           </span>
         </div>
 
@@ -77,7 +77,7 @@ export default function Image() {
 
         {/* Tagline */}
         <p style={{ fontSize: 28, color: "#475569", fontWeight: 400, margin: 0, textAlign: "center", maxWidth: 700 }}>
-          Wir arbeiten mit wenigen. Dafür richtig.
+          Neue Kunden, genau dann, wenn sie suchen.
         </p>
 
         {/* URL */}

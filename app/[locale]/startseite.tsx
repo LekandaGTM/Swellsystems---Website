@@ -7,23 +7,22 @@ import {
   ArrowRight,
   CalendarDays,
   Mail,
-  ClipboardList,
-  ListChecks,
-  Workflow,
-  FlaskConical,
-  Rocket,
-  UserPlus,
+  Target,
+  Radar,
+  PenLine,
+  Server,
+  MessageSquareReply,
   Users,
-  Inbox,
-  Boxes,
+  Megaphone,
+  UserX,
   BarChart3,
   Linkedin,
   Calculator,
   ShieldCheck,
-  AlertTriangle,
-  Search,
+  Database,
   Check,
   Star,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -37,224 +36,296 @@ const GOOGLE_BEWERTUNGEN = "https://share.google/74mp6hpkXHQOcqt4J";
 const chf = (n: number) =>
   Math.round(n)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, "\u2019");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, "’");
 
-/* ─── Grafik: die Prozesskette und ihre Bruchstellen ─────────── */
-function ProzessbruchGrafik() {
+/*
+ * Echte Zahlen aus den kommpass-Kampagnen, Stand 21.10.2026
+ * (Swellsystems_GTM/clients/kommpass.ch/zusammenfassung-kampagnen-2026-10-21.md).
+ * Ohne Freigabe von kommpass nur anonym als "Schweizer Digitalagentur".
+ * Wer die Zahlen aendert, aendert sie hier und nirgends sonst.
+ */
+const KAMPAGNE = {
+  firmen: 1945,
+  antworten: 187,
+  antwortrate: "9.6 %",
+  interessenten: 16,
+  bounce: "0.4 %",
+  zeitraum: "September und Oktober 2026",
+};
+
+const SIGNAL_RATEN = [
+  { signal: "Veraltetes CMS auf der Website", rate: 20, firmen: 178 },
+  { signal: "Offene Stelle im Marketing", rate: 18, firmen: 44 },
+  { signal: "Inhaberwechsel im Handelsregister", rate: 17, firmen: 108 },
+  { signal: "Firmenjubiläum", rate: 8, firmen: 698 },
+  { signal: "Ohne Signal, nur Vorschläge", rate: 7, firmen: 917 },
+];
+
+/*
+ * Antworten aus den kommpass-Kampagnen (Screenshots von Calvin, 28.12.2026).
+ * Alles Personen- und Firmenbezogene ist in den Bildern selbst geschwaerzt,
+ * nicht per CSS ueberdeckt. Neue Bilder nur so: Balken in die Pixel brennen,
+ * Metadaten entfernen, dann hier eintragen.
+ */
+const ANTWORTEN = [
+  {
+    bild: "/antworten/antwort-1.png",
+    breite: 792,
+    hoehe: 336,
+    wer: "Geschäftsführer",
+    ergebnis: "intern weitergeleitet",
+    zitat: "Im Gegensatz zu Ihren Mitbewerbern hat Ihr Schreiben mit inhaltlicher Qualität überzeugt.",
+    text: "Im Gegensatz zu Ihren Mitbewerbern hat Ihr Schreiben mit inhaltlicher Qualität überzeugt. Ich habe mir erlaubt, dieses intern an die richtige Stelle weiterzuleiten.",
+  },
+  {
+    bild: "/antworten/antwort-3.png",
+    breite: 798,
+    hoehe: 378,
+    wer: "Geschäftsführer",
+    ergebnis: "an Marketing weitergeleitet",
+    zitat: "Ihr Kaltakquisemail war eins der wenigen, welches ich lohnend zu lesen fand.",
+    text: "Sie machen einen guten Job. Ihr Kaltakquisemail war eins der wenigen, welches ich lohnend zu lesen fand und an unsere Marketingfrau weitergeleitet habe.",
+  },
+  {
+    bild: "/antworten/antwort-2.png",
+    breite: 787,
+    hoehe: 402,
+    wer: "Marketing",
+    ergebnis: "Gespräch angefragt",
+    zitat: "Gerne würde ich in einem ersten unverbindlichen Gespräch hören, wie eine Zusammenarbeit mit Ihnen aussehen könnte.",
+    text: "Gerne würde ich in einem ersten unverbindlichen Gespräch hören, wie eine Zusammenarbeit mit Ihnen aussehen könnte.",
+  },
+  {
+    bild: "/antworten/antwort-4.png",
+    breite: 789,
+    hoehe: 445,
+    wer: "Empfänger nach Umstrukturierung",
+    ergebnis: "Austausch angeboten",
+    zitat: "Solche Inputs wie deine sind sehr hilfreich. Wir können sehr gerne einen kurzen Austausch organisieren.",
+    text: "Danke für dein wertvolles Feedback. Solche Inputs wie deine sind sehr hilfreich. Wir können sehr gerne einen kurzen Austausch organisieren.",
+  },
+];
+
+/* ─── Grafik: vom Signal bis zur Antwort ─────────────────────── */
+function SignalGrafik() {
   const reduce = useReducedMotion();
 
   const stufen = [
-    { icon: Inbox, titel: "Anfrage", sub: "Landet in drei verschiedenen Listen" },
-    { icon: UserPlus, titel: "Onboarding", sub: "Jedes Mal ein anderer Ablauf" },
-    { icon: Boxes, titel: "Projektabwicklung", sub: "Aufgaben über vier Tools verteilt" },
-    { icon: BarChart3, titel: "Kennzahlen", sub: "Von Hand zusammengeklickt" },
-  ];
-
-  const brueche = [
-    "Übergabe per Mail. Follow-up geht unter.",
-    "Unterlagen fehlen. Start verzögert sich.",
-    "Status unklar. Es wird doppelt gearbeitet.",
+    { icon: Radar, titel: "Signal", sub: "Muster AG hat einen neuen Inhaber" },
+    { icon: Database, titel: "Recherche", sub: "Website, Team und Angebot geprüft" },
+    { icon: PenLine, titel: "Persönliche Mail", sub: "Mit drei konkreten Vorschlägen zur Firma" },
+    { icon: MessageSquareReply, titel: "Antwort", sub: "«Klingt spannend, wann passt es Ihnen?»" },
   ];
 
   const LINE_X = 40;
-  const GAP = 104;
+  const GAP = 56;
 
   return (
-    <div className="relative w-full max-w-[440px] mx-auto">
+    <div className="relative w-full max-w-[420px] mx-auto">
       <div className="absolute -inset-6 rounded-[2rem] bg-gradient-radial from-ocean-100/40 via-ocean-50/10 to-transparent blur-2xl pointer-events-none" />
 
       <div className="relative">
-        {stufen.map(({ icon: Icon, titel, sub }, i) => (
-          <div key={titel}>
-            {/* Stufe */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: i * 0.12 }}
-              className="relative bg-white border border-slate-200 rounded-2xl px-5 py-4 flex items-center gap-4 shadow-sm"
-            >
-              <div className="w-10 h-10 rounded-xl bg-ocean-50 border border-ocean-100 flex items-center justify-center shrink-0">
-                <Icon className="w-[18px] h-[18px] text-ocean-500" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-display font-bold text-slate-900 text-[15px] leading-tight">{titel}</p>
-                <p className="text-slate-500 text-xs leading-snug mt-0.5">{sub}</p>
-              </div>
-            </motion.div>
-
-            {/* Bruchstelle */}
-            {i < brueche.length && (
-              <div className="relative" style={{ height: GAP }}>
-                {/* gestrichelte Verbindung */}
+        {stufen.map(({ icon: Icon, titel, sub }, i) => {
+          const letzte = i === stufen.length - 1;
+          return (
+            <div key={titel}>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.45, delay: i * 0.12 }}
+                className={
+                  letzte
+                    ? "relative bg-slate-900 border border-slate-700 rounded-2xl px-5 py-4 flex items-center gap-4 shadow-lg"
+                    : "relative bg-white border border-slate-200 rounded-2xl px-5 py-4 flex items-center gap-4 shadow-sm"
+                }
+              >
                 <div
-                  className="absolute top-0 bottom-0 w-px border-l border-dashed border-slate-300"
-                  style={{ left: LINE_X }}
-                />
-
-                {/* Arbeit, die durchläuft */}
-                <motion.span
-                  className="absolute w-[7px] h-[7px] rounded-full bg-ocean-400"
-                  style={{ left: LINE_X - 3, top: 0 }}
-                  animate={reduce ? { opacity: 0.6 } : { y: [0, GAP], opacity: [0, 1, 1, 0] }}
-                  transition={
-                    reduce
-                      ? {}
-                      : { duration: 2.4, repeat: Infinity, delay: i * 0.8, ease: "linear", times: [0, 0.15, 0.8, 1] }
+                  className={
+                    letzte
+                      ? "w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0"
+                      : "w-10 h-10 rounded-xl bg-ocean-50 border border-ocean-100 flex items-center justify-center shrink-0"
                   }
-                />
-
-                {/* Arbeit, die im Bruch verloren geht */}
-                <motion.span
-                  className="absolute w-[7px] h-[7px] rounded-full bg-swell-orange"
-                  style={{ left: LINE_X - 3, top: 0 }}
-                  animate={
-                    reduce
-                      ? { y: GAP / 2, x: 22, opacity: 0.7 }
-                      : { y: [0, GAP / 2, GAP / 2 + 14], x: [0, 0, 26], opacity: [0, 1, 0] }
-                  }
-                  transition={
-                    reduce
-                      ? {}
-                      : { duration: 2.4, repeat: Infinity, delay: i * 0.8 + 1.2, ease: "easeIn" }
-                  }
-                />
-
-                {/* Beschriftung */}
-                <motion.div
-                  initial={{ opacity: 0, x: -8 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.4, delay: i * 0.12 + 0.2 }}
-                  className="absolute top-1/2 -translate-y-1/2 flex items-start gap-2.5"
-                  style={{ left: LINE_X + 26, right: 0 }}
                 >
-                  <span className="w-6 h-6 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center shrink-0 mt-px">
-                    <AlertTriangle className="w-3 h-3 text-swell-orange" />
-                  </span>
-                  <span>
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-swell-orange-dark">
-                      Bruchstelle
-                    </span>
-                    <span className="block text-slate-500 text-xs leading-snug mt-0.5">{brueche[i]}</span>
-                  </span>
-                </motion.div>
-              </div>
-            )}
-          </div>
-        ))}
+                  <Icon className={letzte ? "w-[18px] h-[18px] text-orange-300" : "w-[18px] h-[18px] text-ocean-500"} />
+                </div>
+                <div className="min-w-0">
+                  <p className={letzte ? "font-display font-bold text-white text-[15px] leading-tight" : "font-display font-bold text-slate-900 text-[15px] leading-tight"}>
+                    {titel}
+                  </p>
+                  <p className={letzte ? "text-slate-400 text-xs leading-snug mt-0.5" : "text-slate-500 text-xs leading-snug mt-0.5"}>
+                    {sub}
+                  </p>
+                </div>
+              </motion.div>
+
+              {!letzte && (
+                <div className="relative" style={{ height: GAP }}>
+                  <div
+                    className="absolute top-0 bottom-0 w-px border-l border-dashed border-slate-300"
+                    style={{ left: LINE_X }}
+                  />
+                  <motion.span
+                    className="absolute w-[7px] h-[7px] rounded-full bg-ocean-400"
+                    style={{ left: LINE_X - 3, top: 0 }}
+                    animate={reduce ? { opacity: 0.6 } : { y: [0, GAP], opacity: [0, 1, 1, 0] }}
+                    transition={
+                      reduce
+                        ? {}
+                        : { duration: 1.6, repeat: Infinity, delay: i * 0.5, ease: "linear", times: [0, 0.15, 0.8, 1] }
+                    }
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Legende */}
-      <motion.div
+      <motion.p
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.6 }}
-        className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500"
+        className="mt-6 text-center text-xs text-slate-500"
       >
-        <span className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-ocean-400" />
-          Arbeit, die durchläuft
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-swell-orange" />
-          Arbeit, die im Bruch liegen bleibt
-        </span>
-      </motion.div>
+        Läuft für jede Firma einzeln, jeden Tag.
+      </motion.p>
     </div>
   );
 }
 
-/* ─── Rechner: Kosten der manuellen Abläufe ──────────────────── */
-function KostenRechner() {
-  const [mitarbeiter, setMitarbeiter] = useState(8);
-  const [stunden, setStunden] = useState(6);
-  const [satz, setSatz] = useState(85);
+/* ─── Antwortraten je Signal, echte Kampagnen ────────────────── */
+function SignalBalken() {
+  const max = Math.max(...SIGNAL_RATEN.map((s) => s.rate));
+  return (
+    <div className="bg-white border border-slate-200 rounded-3xl p-7 md:p-9 shadow-sm">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-6">
+        Persönliche Antworten je angeschriebener Firma
+      </p>
+      <div className="space-y-5">
+        {SIGNAL_RATEN.map(({ signal, rate, firmen }, i) => {
+          const ohne = i === SIGNAL_RATEN.length - 1;
+          return (
+            <div key={signal}>
+              <div className="flex items-baseline justify-between gap-4 mb-1.5">
+                <span className={ohne ? "text-sm text-slate-500" : "text-sm font-semibold text-slate-800"}>{signal}</span>
+                <span className={ohne ? "font-display font-bold text-slate-500 shrink-0" : "font-display font-bold text-ocean-600 shrink-0"}>
+                  {rate} %
+                </span>
+              </div>
+              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${(rate / max) * 100}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: i * 0.08, ease: "easeOut" }}
+                  className={ohne ? "h-full rounded-full bg-slate-300" : "h-full rounded-full bg-ocean-500"}
+                />
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">{chf(firmen)} Firmen angeschrieben</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-7 pt-5 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
+        Kampagnen für eine Schweizer Digitalagentur, {KAMPAGNE.zeitraum}. Gezählt sind persönliche
+        Antworten inklusive Absagen, ohne Abwesenheitsnotizen. Die Listen mit Signal sind kleiner,
+        dafür antwortet bis zu jede fünfte Firma.
+      </p>
+    </div>
+  );
+}
 
-  const ARBEITSWOCHEN = 45;
-  const stundenProJahr = mitarbeiter * stunden * ARBEITSWOCHEN;
-  const kostenProJahr = stundenProJahr * satz;
-  const kostenProMonat = kostenProJahr / 12;
+/* ─── Rechner: was ein Outbound-System bringen kann ──────────── */
+function PipelineRechner() {
+  const [firmen, setFirmen] = useState(500);
+  const [auftrag, setAuftrag] = useState(15000);
+  const [abschluss, setAbschluss] = useState(25);
 
+  // Interessenten je angeschriebener Firma. Realistisch = gemessen:
+  // 16 Interessenten auf 1'945 Firmen = 0.82 %.
   const szenarien = [
-    { name: "Konservativ", quote: 0.3, hervorgehoben: false },
-    { name: "Realistisch", quote: 0.4, hervorgehoben: true },
-    { name: "Optimistisch", quote: 0.5, hervorgehoben: false },
+    { name: "Konservativ", quote: 0.005, hervorgehoben: false },
+    { name: "Realistisch", quote: 0.008, hervorgehoben: true },
+    { name: "Optimistisch", quote: 0.012, hervorgehoben: false },
   ];
 
   const slider =
     "w-full h-1.5 rounded-full appearance-none bg-slate-200 accent-ocean-500 cursor-pointer";
 
+  const realistisch = firmen * 0.008;
+  const gespraecheJahr = realistisch * 12;
+  const kundenJahr = gespraecheJahr * (abschluss / 100);
+
   return (
     <>
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2">
-          {/* Eingaben */}
           <div className="p-8 md:p-10 space-y-8">
             <div>
               <div className="flex items-baseline justify-between mb-3">
-                <label htmlFor="rechner-mitarbeitende" className="text-sm font-semibold text-slate-700">
-                  Mitarbeitende im Betrieb
+                <label htmlFor="rechner-firmen" className="text-sm font-semibold text-slate-700 pr-3">
+                  Angeschriebene Firmen pro Monat
                 </label>
-                <span className="font-display font-bold text-ocean-600">{mitarbeiter}</span>
+                <span className="font-display font-bold text-ocean-600 shrink-0">{chf(firmen)}</span>
               </div>
               <input
-                id="rechner-mitarbeitende"
+                id="rechner-firmen"
                 type="range"
-                min={1}
-                max={50}
-                value={mitarbeiter}
-                onChange={(e) => setMitarbeiter(Number(e.target.value))}
+                min={100}
+                max={1500}
+                step={50}
+                value={firmen}
+                onChange={(e) => setFirmen(Number(e.target.value))}
                 className={slider}
               />
             </div>
 
             <div>
               <div className="flex items-baseline justify-between mb-3">
-                <label htmlFor="rechner-stunden" className="text-sm font-semibold text-slate-700 pr-3">
-                  Stunden pro Woche und Person für manuelle Abläufe
+                <label htmlFor="rechner-auftrag" className="text-sm font-semibold text-slate-700 pr-3">
+                  Wert eines Neukunden im ersten Jahr
                 </label>
                 <span className="font-display font-bold text-ocean-600 shrink-0 whitespace-nowrap">
-                  {stunden} h
+                  CHF {chf(auftrag)}
                 </span>
               </div>
               <input
-                id="rechner-stunden"
+                id="rechner-auftrag"
                 type="range"
-                min={1}
-                max={20}
-                value={stunden}
-                onChange={(e) => setStunden(Number(e.target.value))}
+                min={3000}
+                max={100000}
+                step={1000}
+                value={auftrag}
+                onChange={(e) => setAuftrag(Number(e.target.value))}
                 className={slider}
               />
-              <p className="text-xs text-slate-400 mt-2 leading-snug">
-                Gemeint sind Daten übertragen, Infos suchen, nachfragen, doppelt erfassen,
-                Reportings zusammenklicken.
-              </p>
             </div>
 
             <div>
               <div className="flex items-baseline justify-between mb-3">
-                <label htmlFor="rechner-satz" className="text-sm font-semibold text-slate-700">
-                  Interner Stundensatz
+                <label htmlFor="rechner-abschluss" className="text-sm font-semibold text-slate-700 pr-3">
+                  Wie viele Interessenten Kunden werden
                 </label>
-                <span className="font-display font-bold text-ocean-600">CHF {satz}</span>
+                <span className="font-display font-bold text-ocean-600 shrink-0">{abschluss} %</span>
               </div>
               <input
-                id="rechner-satz"
+                id="rechner-abschluss"
                 type="range"
-                min={40}
-                max={200}
+                min={5}
+                max={60}
                 step={5}
-                value={satz}
-                onChange={(e) => setSatz(Number(e.target.value))}
+                value={abschluss}
+                onChange={(e) => setAbschluss(Number(e.target.value))}
                 className={slider}
               />
+              <p className="text-xs text-slate-400 mt-2 leading-snug">
+                Das hängt an deinem Angebot und deinem Verkauf, nicht am System.
+              </p>
             </div>
           </div>
 
-          {/* Ist-Kosten */}
           <div className="relative bg-slate-900 p-8 md:p-10 flex flex-col justify-center">
             <div
               className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl pointer-events-none"
@@ -262,38 +333,36 @@ function KostenRechner() {
             />
             <div className="relative space-y-6">
               <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
-                Manuelle Abläufe kosten dich heute
+                Realistisch pro Jahr
               </p>
-
               <div>
                 <p className="font-display font-bold text-3xl md:text-4xl text-white">
-                  CHF {chf(kostenProMonat)}
+                  CHF {chf(kundenJahr * auftrag)}
                 </p>
-                <p className="text-slate-500 text-xs mt-1">pro Monat</p>
+                <p className="text-slate-500 text-xs mt-1">Umsatz aus Neukunden</p>
               </div>
-
-              <div className="pt-5 border-t border-white/10">
-                <p className="font-display font-bold text-2xl text-slate-300">
-                  CHF {chf(kostenProJahr)}
-                </p>
-                <p className="text-slate-500 text-xs mt-1">
-                  pro Jahr, das sind {chf(stundenProJahr)} Stunden bei {ARBEITSWOCHEN} Arbeitswochen
-                </p>
+              <div className="pt-5 border-t border-white/10 grid grid-cols-2 gap-4">
+                <div>
+                  <p className="font-display font-bold text-2xl text-slate-300">{Math.round(gespraecheJahr)}</p>
+                  <p className="text-slate-500 text-xs mt-1">interessierte Firmen</p>
+                </div>
+                <div>
+                  <p className="font-display font-bold text-2xl text-slate-300">{Math.round(kundenJahr)}</p>
+                  <p className="text-slate-500 text-xs mt-1">neue Kunden</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Einsparung nach Szenario */}
         <div className="border-t border-slate-200 bg-slate-50 px-6 py-7 md:px-10 md:py-8">
           <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-5 text-center md:text-left">
-            Davon automatisierbar
+            Drei Szenarien, Umsatz pro Jahr
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {szenarien.map(({ name, quote, hervorgehoben }) => {
-              const sparJahr = kostenProJahr * quote;
-              const sparMonat = sparJahr / 12;
-              const tage = Math.round((stundenProJahr * quote) / 8);
+              const interessenten = firmen * quote * 12;
+              const kunden = interessenten * (abschluss / 100);
               return (
                 <div
                   key={name}
@@ -314,22 +383,18 @@ function KostenRechner() {
                       {name}
                     </span>
                     <span className="text-xs font-semibold text-slate-400">
-                      {Math.round(quote * 100)}%
+                      {(quote * 100).toFixed(1)} %
                     </span>
                   </div>
-
                   <p className="font-display font-bold text-2xl text-slate-900 leading-tight">
-                    CHF {chf(sparMonat)}
+                    CHF {chf(kunden * auftrag)}
                   </p>
-                  <p className="text-slate-500 text-xs mt-0.5">gespart pro Monat</p>
-
+                  <p className="text-slate-500 text-xs mt-0.5">Umsatz pro Jahr</p>
                   <div className="mt-4 pt-4 border-t border-slate-100">
                     <p className="font-display font-bold text-lg text-ocean-600 leading-tight">
-                      CHF {chf(sparJahr)}
+                      {Math.round(interessenten)} Interessenten
                     </p>
-                    <p className="text-slate-500 text-xs mt-0.5">
-                      pro Jahr, {tage} Arbeitstage frei
-                    </p>
+                    <p className="text-slate-500 text-xs mt-0.5">{Math.round(kunden)} davon werden Kunden</p>
                   </div>
                 </div>
               );
@@ -339,8 +404,9 @@ function KostenRechner() {
       </div>
 
       <p className="mt-5 text-center text-xs text-slate-500 leading-relaxed max-w-2xl mx-auto">
-        Rechenmodell auf Basis von 30 bis 50 Prozent Automatisierungsgrad. Wie viel bei dir
-        tatsächlich drinliegt, zeigt die Analyse in Schritt 1.
+        Der Prozentsatz ist der Anteil der angeschriebenen Firmen, die Interesse zeigen. Realistisch
+        sind 0.8 Prozent: so viele waren es über {chf(KAMPAGNE.firmen)} Firmen in echten Kampagnen.
+        Eine Zusage ist das nicht, aber eine ehrliche Grundlage.
       </p>
     </>
   );
@@ -479,7 +545,7 @@ function Kundenstimmen() {
             <Star className="w-3.5 h-3.5" />
             Kundenstimmen
           </span>
-          <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">Was Kunden sagen.</h2>
+          <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">Was Kunden über die Zusammenarbeit sagen.</h2>
           <p className="text-slate-600 text-lg max-w-2xl mx-auto">Bewertungen auf Google, alle mit fünf Sternen.</p>
         </AnimatedSection>
 
@@ -508,7 +574,25 @@ function Kundenstimmen() {
   );
 }
 
-export default function ProzessPage() {
+
+/* ─── Wellen-Trenner zwischen den Abschnitten ────────────────── */
+function Welle({ von, nach, flach = false }: { von: string; nach: string; flach?: boolean }) {
+  const pfad = flach
+    ? "M0 30 Q360 0 720 30 Q1080 60 1440 30 L1440 60 L0 60 Z"
+    : "M0 30 Q360 60 720 30 Q1080 0 1440 30 L1440 60 L0 60 Z";
+  return (
+    <div className="overflow-hidden leading-none" style={{ backgroundColor: von }}>
+      <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d={pfad} fill={nach} />
+      </svg>
+    </div>
+  );
+}
+
+const WEISS = "#ffffff";
+const GRAU = "#f8fafc";
+
+export default function OutboundPage() {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -519,129 +603,122 @@ export default function ProzessPage() {
 
   const irrtuemer = [
     {
+      icon: UserX,
+      glaube: "Kaltakquise ist Spam.",
+      realitaet:
+        "Spam ist dieselbe Vorlage an tausend Adressen. Eine Mail, die sich auf die Firma bezieht, auf ihren Anlass und ihre Website, wird gelesen. Manche Empfänger bedanken sich sogar für die Hinweise, auch wenn sie gerade keinen Bedarf haben.",
+    },
+    {
       icon: Users,
-      glaube: "Wir brauchen mehr Leute.",
+      glaube: "Wir brauchen einen Verkäufer.",
       realitaet:
-        "Du stellst ein und kannst mehr Kunden annehmen. Gleichzeitig steigen deine Betriebskosten mit. Mehr Umsatz bedeutet so nicht automatisch mehr Gewinn, und die Abläufe dahinter laufen weiterhin von Hand.",
+        "Ein Verkäufer kostet dich schnell CHF 100’000 im Jahr und verbringt den grössten Teil seiner Zeit mit Recherche und Listen. Genau diesen Teil übernimmt ein System. Dein Team führt nur noch die Gespräche, die schon Interesse zeigen.",
     },
     {
-      icon: Boxes,
-      glaube: "Wir brauchen teurere Software.",
+      icon: Megaphone,
+      glaube: "Wir brauchen mehr Werbung.",
       realitaet:
-        "Auch nach der Einführung werden die meisten Arbeitsschritte weiterhin von Hand ausgeführt. Die Software verwaltet die Arbeit nur an einem neuen Ort. Das entlastet niemanden und verursacht zusätzliche Kosten.",
-    },
-    {
-      icon: Inbox,
-      glaube: "Wir brauchen mehr Leads.",
-      realitaet:
-        "Das stimmt, aber nur mit automatisierten Prozessen. Von Hand betreust du mehr Anfragen nur mit mehr Personal. Mit unseren KI-Agenten und automatisierten Abläufen betreust du mehr Leads ohne zusätzliche Einstellungen.",
+        "Werbung erreicht viele, aber selten die eine Firma, die gerade sucht. Du zahlst für Klicks, solange die Kampagne läuft. Eine Mail zum richtigen Zeitpunkt landet direkt bei der Geschäftsleitung, ohne Klickpreis und ohne Algorithmus dazwischen.",
     },
   ];
 
-  const diagnose = [
-    {
-      icon: Workflow,
-      title: "Abläufe laufen, wie sie einmal definiert wurden",
-      desc: "Der erste Schritt ist deshalb, sie anzuschauen. Was gut funktioniert, wird automatisiert. Was hakt, wird leicht angepasst, damit es automatisiert werden kann. In beiden Fällen fällt danach ein grosser Teil der Handarbeit weg.",
-    },
-    {
-      icon: Search,
-      title: "Wissen steckt in Köpfen",
-      desc: "Geht eine Person, geht ihr Wissen mit. Die neue braucht Monate, bis sie alles versteht, und in der Zwischenzeit bleibt immer wieder etwas liegen. Beim Kunden hinterlässt das einen schlechten Eindruck. Automatisierte Abläufe laufen unabhängig davon, wer gerade da ist, und zeigen sofort, wo etwas hängt.",
-    },
-    {
-      icon: BarChart3,
-      title: "Keine messbaren Workflows",
-      desc: "Ohne durchgängige Prozesse mit klarem Status lässt sich weder sauber planen noch erkennen, wo der grösste Hebel liegt. Entscheidungen fallen aus dem Bauch.",
-    },
+  const signale = [
+    "Inhaberwechsel",
+    "Neue Geschäftsleitung",
+    "Offene Stellen",
+    "Veraltete Website",
+    "Firmenjubiläum",
+    "Neue Werbekampagnen",
+    "Expansion an einen neuen Standort",
+    "Neue Technologie im Einsatz",
   ];
 
   const mechanismSteps = [
     {
       number: "01",
-      week: "Schritt 1",
-      phase: "Ist-Aufnahme",
-      icon: ClipboardList,
-      title: "Vollständiges Bild des Ist-Zustands",
-      desc: "Wir erfassen alle relevanten Prozesse, Tools und Schnittstellen und sprechen mit den entscheidenden Leuten aus Vertrieb, Onboarding und Fulfillment. So wird sichtbar, was täglich wirklich passiert, wo Zeit verloren geht und wo Fehler und Doppelarbeit entstehen.",
-      tags: ["Prozess-Mapping", "Tool-Landschaft", "Interviews im Team"],
-      effort: "Ein paar Gespräche mit deinen Schlüsselpersonen",
+      week: "Woche 1",
+      phase: "Zielmarkt",
+      icon: Target,
+      title: "Wer wirklich zu dir passt",
+      desc: "Wir klären, welche Kunden für dich am meisten wert sind und woran man sie erkennt: Branche, Grösse, Region, Ausschlüsse. Daraus entsteht die Liste aller passenden Firmen in deinem Markt, abgeglichen mit deinen bestehenden Kunden, damit niemand doppelt angeschrieben wird.",
+      tags: ["Zielkunden", "Firmenliste", "Sperrliste"],
+      effort: "Ein Kickoff, deine Kundenliste für den Abgleich",
       dark: false,
     },
     {
       number: "02",
-      week: "Schritt 2",
-      phase: "Priorisierung",
-      icon: ListChecks,
-      title: "Hebel priorisieren statt alles gleichzeitig",
-      desc: "Wir werten die Aufnahme aus und identifizieren die Prozesse mit dem grössten Effekt: wiederkehrende Aufgaben mit hohem manuellem Aufwand, die sich vergleichsweise leicht automatisieren lassen. Daraus entsteht eine Roadmap mit Quick Wins und strategischen Automatisierungen.",
-      tags: ["Aufwand-Nutzen-Bewertung", "Quick Wins", "Roadmap"],
-      effort: "Roadmap gemeinsam durchgehen und freigeben",
+      week: "Woche 1 bis 2",
+      phase: "Signale",
+      icon: Radar,
+      title: "Der Anlass, warum gerade jetzt",
+      desc: "Ich suche die Signale, die bei deinen Kunden einem Kauf vorausgehen: ein Inhaberwechsel, eine offene Stelle, eine Website, die in die Jahre gekommen ist. Diese Firmen schreibe ich zuerst an, weil dort der Bedarf am grössten ist.",
+      tags: ["Handelsregister", "Stellenanzeigen", "Website-Analyse"],
+      effort: "Keiner",
       dark: false,
     },
     {
       number: "03",
-      week: "Schritt 3",
-      phase: "Zielbild",
-      icon: Workflow,
-      title: "Zielprozesse und Wissensbasis",
-      desc: "Wir definieren, wie Vertrieb, Mitarbeiter-Onboarding, Kunden-Onboarding und Projektabwicklung künftig ablaufen, legen Zuständigkeiten und Status fest und bauen eine zentrale Wissensdatenbank mit SOPs, Checklisten und Vorlagen. Parallel entsteht das technische Konzept: welches System welche Aufgabe übernimmt und welcher Trigger welche Aktion auslöst.",
-      tags: ["Zielprozesse", "SOPs und Checklisten", "Technisches Konzept"],
-      effort: "Freigabe der Zielprozesse, kurze Feedbackrunden",
+      week: "Woche 2",
+      phase: "Texte",
+      icon: PenLine,
+      title: "Jede Mail auf die Firma geschrieben",
+      desc: "Für jede Firma wird die Website gelesen und ausgewertet. Die Mail nennt den Anlass und bringt konkrete Vorschläge mit, die dem Empfänger auch ohne Antwort etwas bringen. Kein Termin-Druck, keine Floskeln.",
+      tags: ["Recherche je Firma", "Konkrete Vorschläge", "Kurze Sequenz"],
+      effort: "Texte durchlesen und freigeben",
       dark: false,
     },
     {
       number: "04",
-      week: "Schritt 4",
-      phase: "Test",
-      icon: FlaskConical,
-      title: "Umsetzung in einer sicheren Testumgebung",
-      desc: "Neuer Lead, neuer Mitarbeiter, neuer Kunde, neuer Auftrag: Wir spielen die typischen Szenarien durch, decken Logikfehler und Sonderfälle auf und bessern nach, bis die Workflows stabil laufen. Dein Tagesgeschäft bleibt währenddessen unberührt.",
-      tags: ["Testumgebung", "Szenarien durchspielen", "Sonderfälle"],
-      effort: "Keiner. Wir bauen und testen im Hintergrund",
+      week: "Woche 1 bis 3",
+      phase: "Infrastruktur",
+      icon: Server,
+      title: "Versand, der im Posteingang landet",
+      desc: "Die Mails gehen über eigene Versanddomains und Postfächer, die vorher zwei bis drei Wochen aufgewärmt werden. Deine Hauptdomain bleibt unberührt. Absagen und Abmeldungen kommen automatisch auf die Sperrliste.",
+      tags: ["Eigene Domains", "Aufwärmen", "Zustellbarkeit"],
+      effort: "Domains freigeben, den Rest richte ich ein",
       dark: false,
     },
     {
       number: "05",
-      week: "Ab jetzt laufend",
-      phase: "Rollout und Optimierung",
-      icon: Rocket,
-      title: "Go-live, Schulung und Dashboards",
-      desc: "Die neuen Abläufe gehen in den produktiven Systemen live, das Team wird gezielt geschult und Dashboards machen Zeitersparnis, Durchlaufzeiten, Fehlerraten und Kapazität sichtbar. Auf dieser Basis optimieren wir weiter und nehmen Schritt für Schritt zusätzliche Prozesse dazu.",
-      tags: ["Go-live", "Team-Schulung", "Kennzahlen-Dashboard"],
-      effort: "Schulung mitmachen, Kennzahlen im Blick behalten",
+      week: "Ab Woche 3, laufend",
+      phase: "Antworten und Optimierung",
+      icon: MessageSquareReply,
+      title: "Antworten landen bei dir",
+      desc: "Interessierte Firmen antworten direkt dir. Ich messe jede Kampagne, behalte, was funktioniert, und ersetze, was nicht zieht. Du siehst jederzeit, wie viele Firmen angeschrieben wurden, wer geantwortet hat und was daraus geworden ist.",
+      tags: ["Antworten", "Reporting", "Neue Signale testen"],
+      effort: "Die Gespräche führen",
       dark: true,
     },
   ];
 
   const faqs = [
     {
-      q: "Woher kommen die 30 bis 50 Prozent?",
-      a: "Aus dem Anteil deiner Arbeitszeit, der heute in wiederkehrende manuelle Abläufe fliesst: Daten von Hand übertragen, Arbeitsschritte weiterreichen, nachfragen, Status suchen, Inhalte fürs Fulfillment jedes Mal neu erstellen. Der Rechner weiter oben zeigt dafür drei Szenarien: konservativ 30 Prozent, realistisch 40 Prozent, optimistisch 50 Prozent. Gemessen wird dieser Anteil in Schritt 1. Bis dahin ist es eine Bandbreite, keine Zusage.",
+      q: "Ist das nicht einfach Spam?",
+      a: "Spam ist dieselbe Mail an tausend Adressen, ohne Grund und ohne Bezug. Hier bekommt jede Firma eine Mail, die sich auf ihren Anlass und ihre Website bezieht. Wer keine weiteren Mails möchte, sagt es einmal und wird nie wieder angeschrieben.",
     },
     {
-      q: "Müssen wir unsere bestehende Software ersetzen?",
-      a: "In der Regel nicht. Zuerst wird geprüft, was deine bestehenden Systeme leisten und wo sie sauber miteinander verbunden werden können. Neue Software kommt nur dort ins Spiel, wo eine echte Lücke besteht, und wird dann begründet, nicht einfach gesetzt.",
+      q: "Leidet meine eigene Domain darunter?",
+      a: "Nein. Versendet wird über eigene Domains und Postfächer, die nur dafür eingerichtet und vorher aufgewärmt werden. Deine Hauptdomain und dein normales Postfach bleiben davon unberührt.",
     },
     {
-      q: "Wie lange dauert das Ganze?",
-      a: "Nach der Ist-Aufnahme dauert es in der Regel 2 bis 4 Wochen, bis die ersten Workflows in deinem Tagesgeschäft laufen. Ausgeliefert wird pro Prozess statt in einem grossen Wurf, sodass die ersten Quick Wins spürbar sind, bevor die grösseren Automatisierungen stehen.",
+      q: "In wessen Namen wird geschrieben?",
+      a: "In deinem oder dem deines Teams. Bevor etwas rausgeht, liest du die Texte und gibst sie frei. Die Antworten kommen bei euch an, nicht bei mir.",
     },
     {
-      q: "Sind wir mit unserer Grösse überhaupt relevant?",
-      a: "Das Vorgehen passt für Betriebe und Agenturen, bei denen mehrere Personen an denselben Abläufen arbeiten und wiederkehrende Prozesse existieren. Ab ungefähr fünf Mitarbeitenden lohnt sich der Aufwand meist deutlich, weil die Übergaben genau dort teuer werden.",
+      q: "Wie schnell kommen die ersten Antworten?",
+      a: "Die Versandpostfächer brauchen zwei bis drei Wochen zum Aufwärmen. In dieser Zeit entstehen Liste, Signale und Texte. Sobald der Versand startet, kommen die ersten Antworten in den ersten Tagen.",
     },
     {
-      q: "Was ist mit Datenschutz und Schweizer Anforderungen?",
-      a: "Datenflüsse werden von Anfang an mitgedacht: welche Daten wo liegen, wer Zugriff hat und welche Systeme ausserhalb der Schweiz oder der EU verarbeiten. Wo es sensibel wird, werden Alternativen aufgezeigt, bevor etwas gebaut wird.",
+      q: "Für wen passt das nicht?",
+      a: "Wenn ein Kunde für dich weniger als rund CHF 3’000 wert ist, wenn dein Markt nur aus ein paar Dutzend Firmen besteht oder wenn du an Privatpersonen verkaufst. Dann rechnet sich der Aufwand nicht, und das sage ich dir auch so.",
     },
     {
-      q: "Was passiert, wenn das Team nicht mitzieht?",
-      a: "Deshalb beginnt der Prozess mit Gesprächen im Team und nicht am Reissbrett. Die Zielprozesse entstehen entlang der Arbeit, die ohnehin gemacht wird. Dazu kommen Schulung und Anleitungen für die Schritte, die manuell bleiben.",
+      q: "Was ist mit Datenschutz?",
+      a: "Ich arbeite mit öffentlich zugänglichen Firmendaten, schreibe Geschäftsadressen an und gleiche jede Liste mit einer Sperrliste ab. Jede Mail lässt sich abbestellen. Welche Daten wo liegen, legen wir vor dem Start fest.",
     },
     {
       q: "Was kostet die Zusammenarbeit?",
-      a: "Das hängt von der Anzahl Prozesse und der Grösse deines Betriebs ab, daher gibt es keinen Einheitspreis. Das Erstgespräch ist kostenlos und unverbindlich. Ein Angebot kommt erst, wenn der Umfang klar ist.",
+      a: "Das hängt von deinem Zielmarkt, dem Volumen und der Anzahl Kampagnen ab, darum gibt es keinen Einheitspreis. Im Erstgespräch rechnen wir gemeinsam durch, ob es sich für dich lohnt. Eine Offerte kommt erst danach.",
     },
   ];
 
@@ -658,57 +735,53 @@ export default function ProzessPage() {
           {/*
             Der Hero erscheint ohne Einblenden. Mit opacity 0 als Startwert galt
             der Text fuer den Browser bis nach dem JavaScript als unsichtbar, und
-            der LCP auf dem Handy lag bei ueber drei Sekunden. Animationen gibt es
-            erst ab dem naechsten Abschnitt.
+            der LCP auf dem Handy lag bei ueber drei Sekunden.
           */}
           <div>
             <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-ocean-500 animate-pulse" />
-              KI-Automatisierung für B2B-KMU und Agenturen
+              Neukundengewinnung für Schweizer B2B-Firmen
             </span>
           </div>
 
-          {/* Eine einzige h1 mit zwei Zeilen. Vorher waren es zwei h1-Elemente. */}
           <h1 className="space-y-2">
             <span className="block font-display font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-slate-900 leading-[1.15]">
-              Mehr Marge dank
+              Neue Kunden <span className="whitespace-nowrap">per E-Mail,</span>
             </span>
             {/*
-              Eigener Verlauf statt der Klasse .gradient-text, die von Blau nach
-              Orange laeuft. Blau und Orange liegen sich auf dem Farbkreis fast
-              gegenueber, jeder Weg dazwischen fuehrt durch ein blasses Graubraun.
-              Bei "Skalieren mit KI." war die Strecke zu kurz, um das zu sehen;
-              bei dieser Zeile sass der Matsch mitten in "Automatisierungen",
-              auch in oklab. Deshalb bleibt die Zeile im Blaubereich, dieselben
-              zwei Toene wie in der Wortmarke. Orange bleibt Akzentfarbe an den
-              Stellen, wo es fuer sich steht.
-            */}
-            {/*
-              leading und pb sind hier groesser als in der ersten Zeile, und das
-              muss so bleiben: bg-clip-text malt den Verlauf nur innerhalb der
-              Box des Elements. Bei leading-[1.15] ist die Zeilenbox niedriger
-              als die Glyphen, die Unterlaenge des g ragt hinaus, bekommt keinen
-              Verlauf mehr und verschwindet, weil die Schrift selbst transparent
-              ist. "Skalieren mit KI." hatte keine einzige Unterlaenge, deshalb
-              fiel es vorher nicht auf.
+              Verlauf nur im Blaubereich (siehe Kommentar in der Git-Geschichte:
+              Blau nach Orange wird in der Mitte graubraun). leading und pb so
+              gross, dass die Unterlaengen von g und j im Verlauf bleiben.
             */}
             <span
               className="block font-display font-bold text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] tracking-tight leading-[1.3] gradient-text pb-3"
               style={{
-                backgroundImage:
-                  "linear-gradient(120deg, #0ea5e9 0%, #0284c7 55%, #075985 100%)",
+                backgroundImage: "linear-gradient(120deg, #0ea5e9 0%, #0284c7 55%, #075985 100%)",
               }}
             >
-              KI-Prozessen &amp; Automatisierungen
+              genau dann, wenn sie suchen.
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-slate-600 text-lg leading-relaxed">
-            Mit intelligenten KI-Prozessen und Automatisierungen helfen wir B2B-KMU und
-            Agenturen, wiederkehrende Prozesse zu automatisieren, sodass du deine
-            operativen Kosten um 30 bis 50 Prozent senken kannst, mehr Gewinn erzielst
-            und dafür keine neuen Mitarbeiter einstellen musst.
+            Ich baue dir ein System, das Kaufsignale erkennt, jede Firma recherchiert und ihr eine
+            persönliche Mail mit konkreten Vorschlägen schickt. Du führst nur noch die Gespräche.
           </p>
+
+          {/* VSL */}
+          <div className="w-full max-w-4xl mx-auto">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-ocean-200/40 border border-slate-200/60 bg-slate-900">
+              <video
+                src="/videos/Swellsystems_GTM_compressed.mp4"
+                poster="/videos/vsl-poster.jpg"
+                controls
+                playsInline
+                preload="none"
+                className="w-full aspect-video object-cover"
+                aria-label="Video: Calvin Heim erklärt, wie Swellsystems neue Kunden per E-Mail gewinnt"
+              />
+            </div>
+          </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
@@ -728,33 +801,49 @@ export default function ProzessPage() {
             </button>
           </div>
 
-          {/*
-            Unter den Knoepfen und nicht darueber: der Untertitel ist lang, und
-            auf dem Handy schoebe eine weitere Zeile davor den Knopf unter den
-            Bildschirmrand. Hier steht die Bestaerkung fuer die, die noch zoegern.
-          */}
           <ul className="flex flex-col sm:flex-row items-center justify-center gap-x-8 gap-y-3 pt-2">
-            {[
-              "Mehr Gewinnmarge",
-              "30 bis 50 % weniger operative Kosten",
-              "Arbeitet 24/7",
-            ].map((nutzen) => (
-              <li key={nutzen} className="flex items-center gap-2 text-slate-600 text-sm font-medium">
-                <Check className="w-4 h-4 text-ocean-500 shrink-0" strokeWidth={3} />
-                {nutzen}
-              </li>
-            ))}
+            {["Persönlich statt Massenmail", "Deine Domain bleibt geschützt", "Gebaut für den Schweizer Markt"].map(
+              (nutzen) => (
+                <li key={nutzen} className="flex items-center gap-2 text-slate-600 text-sm font-medium">
+                  <Check className="w-4 h-4 text-ocean-500 shrink-0" strokeWidth={3} />
+                  {nutzen}
+                </li>
+              )
+            )}
           </ul>
-
         </div>
       </section>
 
       {/* Wave divider */}
       <div className="overflow-hidden leading-none -mt-2">
         <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 40 Q180 10 360 40 Q540 70 720 40 Q900 10 1080 40 Q1260 70 1440 40 L1440 80 L0 80 Z" fill="#f8fafc" />
+          <path d="M0 40 Q180 10 360 40 Q540 70 720 40 Q900 10 1080 40 Q1260 70 1440 40 L1440 80 L0 80 Z" fill={GRAU} />
         </svg>
       </div>
+
+      {/* ─── ZAHLEN ───────────────────────────────────────────────── */}
+      <section className="bg-slate-50 pb-6 px-6">
+        <div className="max-w-5xl mx-auto">
+          <AnimatedSection>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { wert: chf(KAMPAGNE.firmen), was: "Firmen angeschrieben" },
+                { wert: KAMPAGNE.antwortrate, was: "haben persönlich geantwortet" },
+                { wert: "bis 20 %", was: "Antwortrate mit Signal" },
+                { wert: KAMPAGNE.bounce, was: "Bounce-Rate" },
+              ].map(({ wert, was }) => (
+                <div key={was} className="bg-white border border-slate-100 rounded-2xl p-5 text-center">
+                  <p className="font-display font-bold text-2xl md:text-3xl text-ocean-600">{wert}</p>
+                  <p className="text-slate-600 text-xs md:text-sm mt-1 leading-snug">{was}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-center text-xs text-slate-400 mt-4">
+              Kampagnen für eine Schweizer Digitalagentur, {KAMPAGNE.zeitraum}.
+            </p>
+          </AnimatedSection>
+        </div>
+      </section>
 
       {/* ─── PROBLEM ──────────────────────────────────────────────── */}
       <section id="problem" className="bg-slate-50 py-24 px-6 scroll-mt-20">
@@ -765,45 +854,39 @@ export default function ProzessPage() {
                 Realität
               </span>
               <h2 className="font-display font-bold text-3xl md:text-4xl text-slate-900 mb-6 leading-tight">
-                Operativ am Limit,
+                Neue Kunden kommen
                 <br />
-                obwohl die Nachfrage
+                über Empfehlungen.
                 <br />
-                da wäre.
+                Bis sie ausbleiben.
               </h2>
               <div className="space-y-5 text-slate-600 leading-relaxed">
                 <p>
-                  In den meisten Agenturen und KMU laufen die Prozesse bis heute manuell. Jede
-                  Anfrage, jeder neue Kunde und jeder Auftrag wird von Hand erfasst, weitergegeben
-                  und nachgehalten. Das frisst Woche für Woche enorm viel Zeit, ohne dass dadurch
-                  ein einziger Auftrag besser wird.
+                  In den meisten Schweizer B2B-Firmen hängt die Neukundengewinnung an der
+                  Geschäftsleitung und an Empfehlungen. Das funktioniert, solange das Netzwerk
+                  liefert. Planen lässt es sich nicht: Ein Quartal ist voll, das nächste fast leer.
                 </p>
                 <p>
-                  Genau das limitiert dein Wachstum. Ab einem gewissen Punkt kannst du keine neuen
-                  Kunden mehr annehmen, ohne zusätzliches Personal einzustellen. Nicht weil die
-                  Nachfrage fehlt, sondern weil der manuelle Aufwand mitwächst.
+                  Selbst akquirieren kostet Zeit, die im Tagesgeschäft fehlt. Firmen suchen,
+                  Ansprechpersonen finden, Websites lesen, Mails schreiben, nachfassen. Nach zwei
+                  Wochen bleibt es liegen, weil ein Kundenprojekt dringender ist.
                 </p>
                 <p>
-                  Genau diese Aufgaben übernehmen unsere KI-Agenten und Automatisierungs-Prozesse.
-                  Sie nehmen deinem Betrieb 30 bis 50% des operativen Zeitaufwands ab. Das senkt
-                  deine Betriebskosten und schlägt sich direkt im Gewinn nieder.
+                  Genau diesen Teil übernimmt mein System. Es findet die Firmen, die gerade einen
+                  Anlass haben, schreibt sie persönlich an und gibt dir die Antworten weiter. Jeden
+                  Tag, auch wenn du im Projekt steckst.
                 </p>
               </div>
             </AnimatedSection>
 
             <AnimatedSection direction="right" delay={0.1}>
-              <ProzessbruchGrafik />
+              <SignalGrafik />
             </AnimatedSection>
           </div>
         </div>
       </section>
 
-      {/* Wave divider */}
-      <div className="overflow-hidden leading-none bg-slate-50">
-        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 30 Q360 60 720 30 Q1080 0 1440 30 L1440 60 L0 60 Z" fill="white" />
-        </svg>
-      </div>
+      <Welle von={GRAU} nach={WEISS} />
 
       {/* ─── IRRGLAUBE ────────────────────────────────────────────── */}
       <section id="irrglaube" className="py-24 px-6 scroll-mt-20">
@@ -813,13 +896,12 @@ export default function ProzessPage() {
               Der Irrglaube
             </span>
             <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">
-              Das Problem ist nicht die Kapazität.
+              Das Problem ist nicht der Kanal.
             </h2>
             <p className="text-slate-600 text-lg max-w-3xl mx-auto">
-              Die meisten Inhaber lösen ein Kapazitätsproblem über neue Mitarbeitende oder teurere
-              Software. Nur liegt das Problem nicht bei der Kapazität, sondern bei den Prozessen
-              dahinter. Solange alles von Hand läuft, ist Wachstum ohne ein grösseres Team gar nicht
-              möglich.
+              Kaltakquise per E-Mail hat einen schlechten Ruf, weil die meisten sie schlecht machen:
+              dieselbe Vorlage an alle, ohne Anlass, mit der Bitte um einen Termin. Das Problem ist
+              nicht die E-Mail, sondern was drinsteht und wann sie ankommt.
             </p>
           </AnimatedSection>
 
@@ -829,12 +911,8 @@ export default function ProzessPage() {
                 <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden h-full flex flex-col hover:shadow-lg transition-shadow duration-300">
                   <div className="bg-slate-50 border-b border-slate-200 p-6 md:min-h-[132px]">
                     <Icon className="w-5 h-5 text-slate-400 mb-3" />
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">
-                      Die Annahme
-                    </p>
-                    <p className="font-display font-bold text-lg text-slate-900 leading-snug">
-                      {glaube}
-                    </p>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">Die Annahme</p>
+                    <p className="font-display font-bold text-lg text-slate-900 leading-snug">{glaube}</p>
                   </div>
                   <div className="p-6 flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-widest text-ocean-600 mb-2">
@@ -846,71 +924,52 @@ export default function ProzessPage() {
               </AnimatedSection>
             ))}
           </div>
-
-          <AnimatedSection delay={0.3} className="mt-8">
-            <p className="text-center text-slate-500 text-sm max-w-2xl mx-auto leading-relaxed">
-              Der Irrglaube besteht darin, ein Prozessproblem mit mehr Personal und teurerer
-              Software zu lösen. Beides erhöht deine Fixkosten, ohne dass die manuelle Arbeit
-              dahinter verschwindet.
-            </p>
-          </AnimatedSection>
         </div>
       </section>
 
-      {/* Wave divider */}
-      <div className="overflow-hidden leading-none">
-        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 30 Q360 0 720 30 Q1080 60 1440 30 L1440 60 L0 60 Z" fill="#f8fafc" />
-        </svg>
-      </div>
+      <Welle von={WEISS} nach={GRAU} flach />
 
-      {/* ─── DIAGNOSE ─────────────────────────────────────────────── */}
-      <section id="diagnose" className="bg-slate-50 py-24 px-6 scroll-mt-20">
-        <div className="max-w-5xl mx-auto">
-          <AnimatedSection className="text-center mb-14">
-            <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              Die Diagnose
-            </span>
-            <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">
-              Deine Prozesse sind Handarbeit.
-            </h2>
-            <p className="text-slate-600 text-lg max-w-3xl mx-auto">
-              Es gibt keinen Prozess, der einen Arbeitsschritt vom einen System ins nächste
-              weiterreicht. Jede Übergabe passiert von Hand, und auch das, was im Fulfillment
-              entsteht, wird jedes Mal manuell erstellt. Deshalb wächst der Aufwand mit jedem
-              Auftrag mit.
-            </p>
-          </AnimatedSection>
+      {/* ─── SIGNALE ──────────────────────────────────────────────── */}
+      <section id="signale" className="bg-slate-50 py-24 px-6 scroll-mt-20">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <AnimatedSection direction="left">
+              <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
+                <Zap className="w-3.5 h-3.5" />
+                Signale
+              </span>
+              <h2 className="font-display font-bold text-3xl md:text-4xl text-slate-900 mb-6 leading-tight">
+                Der Zeitpunkt entscheidet, ob jemand antwortet.
+              </h2>
+              <div className="space-y-5 text-slate-600 leading-relaxed">
+                <p>
+                  Eine Firma, die gerade den Inhaber gewechselt hat, schaut sich alles neu an. Eine
+                  Firma, die eine Marketingstelle ausschreibt, hat ein Problem, das sie lösen will.
+                  Wer in diesem Moment mit einer passenden Idee kommt, wird gehört.
+                </p>
+                <p>
+                  Darum schreibe ich nicht einfach alle Firmen einer Branche an, sondern zuerst die,
+                  bei denen sich gerade etwas bewegt. In echten Kampagnen hat das die Antwortrate mehr
+                  als verdoppelt.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-7">
+                {signale.map((s) => (
+                  <span key={s} className="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {diagnose.map(({ icon: Icon, title, desc }, i) => (
-              <AnimatedSection key={title} delay={i * 0.1}>
-                <div className="bg-white border border-slate-200 rounded-2xl p-7 hover:shadow-lg transition-shadow duration-300 h-full">
-                  <div className="w-10 h-10 rounded-xl bg-ocean-50 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-ocean-500" />
-                  </div>
-                  <h3 className="font-bold text-lg text-slate-900 mb-2 md:min-h-[56px]">{title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">{desc}</p>
-                </div>
-              </AnimatedSection>
-            ))}
+            <AnimatedSection direction="right" delay={0.1}>
+              <SignalBalken />
+            </AnimatedSection>
           </div>
-
-          <AnimatedSection delay={0.3} className="mt-6">
-            <p className="text-center text-slate-500 text-sm max-w-2xl mx-auto">
-              Die Folge: Wachstum wird mit mehr Handarbeit, mehr Abstimmung und steigenden Fixkosten
-              bezahlt, statt mit sauberen, skalierbaren Prozessen.
-            </p>
-          </AnimatedSection>
         </div>
       </section>
 
-      {/* Wave divider */}
-      <div className="overflow-hidden leading-none bg-slate-50">
-        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 30 Q360 60 720 30 Q1080 0 1440 30 L1440 60 L0 60 Z" fill="white" />
-        </svg>
-      </div>
+      <Welle von={GRAU} nach={WEISS} />
 
       {/* ─── MECHANISMUS ──────────────────────────────────────────── */}
       <section id="mechanismus" className="py-24 px-6 scroll-mt-20">
@@ -920,11 +979,11 @@ export default function ProzessPage() {
               Der Prozess
             </span>
             <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">
-              In 5 Schritten zum automatisierten Betrieb
+              In 3 Wochen zum laufenden System
             </h2>
             <p className="text-slate-600 text-lg max-w-2xl mx-auto">
-              Kein Tool von der Stange, sondern ein System entlang deiner Abläufe. Erst messen, dann
-              priorisieren, dann bauen.
+              Kein Tool, das du selbst bedienen musst, sondern ein System, das ich für dich aufbaue
+              und betreibe. Du gibst frei und führst die Gespräche.
             </p>
           </AnimatedSection>
 
@@ -944,7 +1003,10 @@ export default function ProzessPage() {
                     }
                   >
                     {step.dark && (
-                      <div className="absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none" style={{ background: "radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%)" }} />
+                      <div
+                        className="absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none"
+                        style={{ background: "radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%)" }}
+                      />
                     )}
                     <div className="relative">
                       <div className={`flex items-center gap-3 mb-4 ${isLeft ? "md:flex-row-reverse" : ""}`}>
@@ -972,15 +1034,21 @@ export default function ProzessPage() {
                       </p>
                       <div className={`flex flex-wrap gap-2 ${isLeft ? "md:justify-end" : ""}`}>
                         {step.tags.map((tag) => (
-                          <span key={tag} className={step.dark ? "text-xs bg-white/10 text-slate-300 px-2.5 py-1 rounded-full" : "text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full"}>
+                          <span
+                            key={tag}
+                            className={step.dark ? "text-xs bg-white/10 text-slate-300 px-2.5 py-1 rounded-full" : "text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full"}
+                          >
                             {tag}
                           </span>
                         ))}
                       </div>
-                      <div className={`mt-4 pt-4 border-t flex items-center gap-2 text-xs ${step.dark ? "border-white/10 text-slate-500" : "border-slate-100 text-slate-400"} ${isLeft ? "md:justify-end" : ""}`}>
+                      <div
+                        className={`mt-4 pt-4 border-t flex items-center gap-2 text-xs ${step.dark ? "border-white/10 text-slate-500" : "border-slate-100 text-slate-400"} ${isLeft ? "md:justify-end" : ""}`}
+                      >
                         <span className={`w-1.5 h-1.5 rounded-full ${step.dark ? "bg-orange-400" : "bg-emerald-400"}`} />
                         <span>
-                          <span className={step.dark ? "font-semibold text-slate-300" : "font-semibold text-slate-600"}>Dein Aufwand:</span> {step.effort}
+                          <span className={step.dark ? "font-semibold text-slate-300" : "font-semibold text-slate-600"}>Dein Aufwand:</span>{" "}
+                          {step.effort}
                         </span>
                       </div>
                     </div>
@@ -1029,42 +1097,182 @@ export default function ProzessPage() {
         </div>
       </section>
 
-      {/* Wave divider */}
-      <div className="overflow-hidden leading-none">
-        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 30 Q360 0 720 30 Q1080 60 1440 30 L1440 60 L0 60 Z" fill="#f8fafc" />
-        </svg>
-      </div>
+      <Welle von={WEISS} nach={GRAU} flach />
+
+      {/* ─── RESULTATE ────────────────────────────────────────────── */}
+      <section id="beweis" className="bg-slate-50 py-24 px-6 scroll-mt-20">
+        <div className="max-w-5xl mx-auto">
+          <AnimatedSection className="text-center mb-14">
+            <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
+              Resultate
+            </span>
+            <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">Was die Kampagnen bringen.</h2>
+            <p className="text-slate-600 text-lg max-w-2xl mx-auto">
+              Zahlen und Ausschnitte aus echten Kampagnen. Die Namen der Kunden bleiben weg, die
+              Zahlen sind ungeschönt.
+            </p>
+          </AnimatedSection>
+
+          <div className="space-y-6">
+            {/* Fall: Digitalagentur */}
+            <AnimatedSection>
+              <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden">
+                <div className="grid grid-cols-1 md:grid-cols-5">
+                  <div className="md:col-span-3 p-8 md:p-10">
+                    <p className="text-xs font-bold uppercase tracking-widest text-ocean-600 mb-3">
+                      Digitalagentur, Schweiz
+                    </p>
+                    <h3 className="font-display font-bold text-2xl text-slate-900 mb-4 leading-snug">
+                      {chf(KAMPAGNE.firmen)} Firmen in zwei Monaten, {KAMPAGNE.antworten} persönliche Antworten,{" "}
+                      {KAMPAGNE.interessenten} mit konkretem Interesse.
+                    </h3>
+                    <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                      Sieben Kampagnen mit unterschiedlichen Signalen und Angeboten. Jede Mail brachte
+                      Vorschläge zur Website der angeschriebenen Firma mit. Am stärksten war das Signal
+                      «veraltetes CMS»: Dort hat jede fünfte Firma geantwortet.
+                    </p>
+                    <p className="text-slate-600 text-sm leading-relaxed">
+                      Der häufigste Grund für ein Nein war das Timing, nicht das Thema. Diese Firmen
+                      kommen mit Datum auf eine Wiedervorlage.
+                    </p>
+                  </div>
+                  <div className="md:col-span-2 bg-slate-900 p-8 md:p-10 flex flex-col justify-center">
+                    {/* Das Zitat, das hier stand, zeigt jetzt die Sektion "Antworten" als Screenshot. */}
+                    <p className="font-display font-bold text-5xl text-white leading-none">{KAMPAGNE.interessenten}</p>
+                    <p className="text-slate-300 text-sm mt-2">Firmen mit konkretem Interesse</p>
+                    <p className="text-slate-400 text-sm leading-relaxed mt-5 pt-5 border-t border-white/10">
+                      Darunter Gesprächsanfragen, ein angefordertes Dokument mit Vorschlägen und ein
+                      Platz auf der Liste für eine Website-Ausschreibung.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.1}>
+              <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden">
+                <div className="bg-gradient-to-r from-ocean-500 to-ocean-700 px-6 py-4 flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-white/80" />
+                  <p className="text-white text-sm font-semibold">Vier Kampagnen im Februar 2026</p>
+                </div>
+                <div className="p-6">
+                  <Image
+                    src="/smartlead-kampagne-resultate-outbound-schweiz.png"
+                    alt="Auswertung von vier E-Mail-Kampagnen: bis 12.6 Prozent Antwortrate und bis 26 Prozent positive Antworten"
+                    width={1276}
+                    height={364}
+                    className="rounded-xl w-full h-auto"
+                  />
+                </div>
+                <div className="px-6 pb-6">
+                  <p className="text-slate-500 text-sm">
+                    Bis 12.6 Prozent Antwortrate. In der besten Kampagne war jede vierte Antwort positiv.
+                  </p>
+                </div>
+              </div>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.2}>
+              <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden">
+                <div className="bg-gradient-to-r from-slate-700 to-slate-900 px-6 py-4 flex items-center gap-3">
+                  <Database className="w-4 h-4 text-white/80" />
+                  <p className="text-white text-sm font-semibold">Das System dahinter</p>
+                </div>
+                <div className="p-6">
+                  <Image
+                    src="/clay-enrichment-workflow-outbound-dach.png"
+                    alt="Automatischer Ablauf je Firma: Domain finden, Sperrliste prüfen, CRM abgleichen, Firmendaten anreichern"
+                    width={1905}
+                    height={1140}
+                    className="rounded-xl w-full h-auto"
+                  />
+                </div>
+                <div className="px-6 pb-6">
+                  <p className="text-slate-500 text-sm">
+                    Bevor eine Firma angeschrieben wird, läuft sie durch denselben Ablauf: Domain
+                    finden, Sperrliste prüfen, mit dem CRM abgleichen, Firmendaten ergänzen.
+                  </p>
+                </div>
+              </div>
+            </AnimatedSection>
+          </div>
+        </div>
+      </section>
+
+      <Welle von={GRAU} nach={WEISS} />
+
+      {/* ─── ANTWORTEN ────────────────────────────────────────────── */}
+      <section id="antworten" className="py-24 px-6 scroll-mt-20">
+        <div className="max-w-6xl mx-auto">
+          <AnimatedSection className="text-center mb-14">
+            <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
+              <MessageSquareReply className="w-3.5 h-3.5" />
+              Antworten
+            </span>
+            <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">
+              Was Empfänger zurückschreiben.
+            </h2>
+            <p className="text-slate-600 text-lg max-w-2xl mx-auto">
+              Echte Antworten auf Kampagnen, die ich für einen Kunden betreibe. Namen, Firmen und
+              Adressen sind geschwärzt.
+            </p>
+          </AnimatedSection>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            {ANTWORTEN.map(({ bild, breite, hoehe, wer, ergebnis, zitat, text }, i) => (
+              <AnimatedSection key={bild} delay={(i % 2) * 0.1}>
+                <figure className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                  <figcaption className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-slate-100">
+                    <span className="text-sm font-semibold text-slate-800">{wer}</span>
+                    <span className="text-xs font-semibold text-ocean-600 bg-ocean-50 border border-ocean-100 px-2.5 py-1 rounded-full shrink-0">
+                      {ergebnis}
+                    </span>
+                  </figcaption>
+                  {/* Der Screenshot ist auf dem Handy zu klein zum Lesen, darum der Kernsatz als Text. */}
+                  <blockquote className="px-5 py-5 text-slate-800 text-base leading-relaxed">
+                    «{zitat}»
+                  </blockquote>
+                  <Image
+                    src={bild}
+                    alt={`Geschwärzte Antwort-Mail: ${text}`}
+                    width={breite}
+                    height={hoehe}
+                    sizes="(max-width: 768px) 100vw, 560px"
+                    className="w-full h-auto"
+                  />
+                </figure>
+              </AnimatedSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Welle von={WEISS} nach={GRAU} flach />
 
       {/* ─── RECHNER ──────────────────────────────────────────────── */}
-      <section id="beweis" className="bg-slate-50 py-24 px-6 scroll-mt-20">
+      <section id="rechner" className="bg-slate-50 py-24 px-6 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <AnimatedSection className="text-center mb-10">
             <span className="inline-flex items-center gap-2 bg-ocean-50 border border-ocean-200 text-ocean-700 text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
               <Calculator className="w-3.5 h-3.5" />
-              Kosten-Rechner
+              Rechner
             </span>
             <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">
-              Was deine manuellen Abläufe wirklich kosten.
+              Was ein System dir bringen kann.
             </h2>
             <p className="text-slate-600 text-lg max-w-2xl mx-auto">
-              Trag deine Zahlen ein und sieh, was pro Monat und pro Jahr in manuellen Abläufen
-              steckt.
+              Trag ein, was ein Kunde für dich wert ist, und sieh, was bei echten Antwortraten
+              herauskommt.
             </p>
           </AnimatedSection>
 
           <AnimatedSection delay={0.1}>
-            <KostenRechner />
+            <PipelineRechner />
           </AnimatedSection>
         </div>
       </section>
 
-      {/* Wave divider */}
-      <div className="overflow-hidden leading-none bg-slate-50">
-        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 30 Q360 60 720 30 Q1080 0 1440 30 L1440 60 L0 60 Z" fill="white" />
-        </svg>
-      </div>
+      <Welle von={GRAU} nach={WEISS} />
 
       <Kundenstimmen />
 
@@ -1077,8 +1285,7 @@ export default function ProzessPage() {
             </span>
             <h2 className="font-display font-bold text-4xl md:text-5xl text-slate-900 mb-4">Hinter der Welle.</h2>
             <p className="text-slate-600 text-lg max-w-2xl mx-auto">
-              Swellsystems automatisiert Aufwand, den in einem Betrieb eigentlich niemand von Hand
-              erledigen sollte.
+              Swellsystems baut Neukundengewinnung, die nicht davon abhängt, ob du gerade Zeit hast.
             </p>
           </AnimatedSection>
 
@@ -1097,7 +1304,7 @@ export default function ProzessPage() {
                     <div className="flex items-end justify-between gap-4">
                       <div>
                         <h3 className="font-display font-bold text-2xl text-white leading-tight mb-1">Calvin Heim</h3>
-                        <p className="text-ocean-300 text-sm">Gründer & Automation Engineer</p>
+                        <p className="text-ocean-300 text-sm">Gründer & GTM Engineer</p>
                       </div>
                       <a
                         href="https://www.linkedin.com/in/calvin-heim/"
@@ -1115,19 +1322,20 @@ export default function ProzessPage() {
                 <div className="p-10 md:p-14 flex flex-col justify-center">
                   <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-6">Über mich</p>
                   <p className="text-slate-600 leading-relaxed mb-5">
-                    Ich baue automatisierte Systeme für Unternehmen: Workflows, digitale Agenten und
-                    Datenflüsse, die zuverlässig im Hintergrund laufen. Angefangen habe ich damit in
-                    der Kundengewinnung von B2B-Firmen.
+                    Ich baue Systeme für die Neukundengewinnung von B2B-Firmen: Listen, Signale,
+                    Recherche und Versand, die im Hintergrund laufen. Angefangen habe ich als
+                    Freelancer für Agenturen im deutschsprachigen Raum, mit Kampagnen für Software-,
+                    Energie- und Robotikfirmen.
                   </p>
                   <p className="text-slate-600 leading-relaxed mb-5">
-                    In den Gesprächen mit KMU und Agenturen kam immer dasselbe Muster zum Vorschein:
-                    enorm viel Fleiss, aber kein System dahinter. Vertrieb, Onboarding und
-                    Projektabwicklung hängen an Excel-Listen, Chats und dem Wissen einzelner Leute.
+                    Dabei habe ich gesehen, woran Outbound meistens scheitert: dieselbe Vorlage an
+                    tausend Adressen, ohne Grund, warum gerade jetzt. Das bringt kaum Antworten und
+                    verbrennt den Markt.
                   </p>
                   <p className="text-slate-600 leading-relaxed">
-                    Genau da setze ich an. Nicht mit noch einer Software, sondern mit klaren
-                    Prozessen, einer gemeinsamen Wissensbasis und Automatisierungen, die sich in das
-                    einfügen, was du bereits nutzt.
+                    Darum schreibe ich nur Firmen an, bei denen es einen Anlass gibt, und jede Mail
+                    bringt etwas mit, das dem Empfänger auch ohne Antwort nützt. Ich arbeite mit
+                    wenigen Kunden, dafür eng und direkt.
                   </p>
                 </div>
               </div>
@@ -1136,9 +1344,21 @@ export default function ProzessPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              { icon: ShieldCheck, title: "Erst messen, dann bauen", desc: "Jede Automatisierung folgt auf eine Ist-Aufnahme. Gebaut wird dort, wo der Hebel nachweislich am grössten ist." },
-              { icon: FlaskConical, title: "Getestet, bevor es live geht", desc: "Alle Workflows laufen zuerst in einer Testumgebung. Erst wenn sie stabil sind, gehen sie ins Tagesgeschäft." },
-              { icon: BarChart3, title: "Messbar statt Bauchgefühl", desc: "Dashboards zeigen Zeitersparnis, Durchlaufzeiten, Fehlerraten und Kapazität. Du siehst, was das System bringt." },
+              {
+                icon: Radar,
+                title: "Erst der Anlass, dann die Mail",
+                desc: "Angeschrieben wird, wer gerade einen Grund hat. Das schont deinen Markt und bringt mehr Antworten.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Nichts geht ohne deine Freigabe raus",
+                desc: "Du liest jede Sequenz, bevor sie startet. Deine Kunden und Absagen stehen auf der Sperrliste.",
+              },
+              {
+                icon: BarChart3,
+                title: "Zahlen statt Bauchgefühl",
+                desc: "Du siehst, wie viele Firmen angeschrieben wurden, wer geantwortet hat und welche Kampagne trägt.",
+              },
             ].map(({ icon: Icon, title, desc }, i) => (
               <AnimatedSection key={title} delay={i * 0.1}>
                 <div className="bg-white border border-slate-100 rounded-2xl p-8 hover:border-ocean-200 hover:shadow-lg hover:shadow-ocean-50 transition-all duration-300 h-full">
@@ -1170,7 +1390,7 @@ export default function ProzessPage() {
               <AnimatedSection key={i} delay={i * 0.05}>
                 <details className="group py-6 cursor-pointer list-none">
                   <summary className="flex items-start justify-between gap-6 text-white font-semibold text-base leading-snug marker:hidden [&::-webkit-details-marker]:hidden">
-                    <span>{q}</span>
+                    <h3 className="font-semibold text-base">{q}</h3>
                     <span className="shrink-0 w-5 h-5 rounded-full border border-white/20 flex items-center justify-center mt-0.5 group-open:bg-ocean-500 group-open:border-ocean-500 transition-all duration-200">
                       <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 text-white fill-none stroke-current stroke-[1.5] group-open:rotate-45 transition-transform duration-200">
                         <path d="M5 1v8M1 5h8" strokeLinecap="round" />
@@ -1201,14 +1421,12 @@ export default function ProzessPage() {
                   Kontakt
                 </span>
                 <h2 className="font-display font-bold text-4xl md:text-5xl text-white mb-5 leading-tight">
-                  Schau dir deine Abläufe an, bevor du die nächste Person einstellst.
+                  Lass uns schauen, ob es sich für dich rechnet.
                 </h2>
                 <p className="text-slate-400 text-lg max-w-xl mx-auto mb-10 leading-relaxed">
-                  Wenn du ein Schweizer B2B-KMU oder eine Agentur führst und dich hier
-                  wiedererkennst, ständig am Limit, laufend neue Leute, trotzdem bleibt vieles
-                  manuell, dann liegt der nächste Hebel nicht bei mehr Personal, sondern bei deinen
-                  Prozessen. Im Erstgespräch schauen wir gemeinsam an, wo deine Zeit hingeht und ob
-                  sich eine Zusammenarbeit überhaupt lohnt.
+                  Im Erstgespräch schauen wir uns deinen Markt an: wer deine besten Kunden sind,
+                  welche Signale es bei ihnen gibt und wie viele Firmen in Frage kommen. Danach weisst
+                  du, ob ein System für dich Sinn macht, auch wenn wir nicht zusammenarbeiten.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
